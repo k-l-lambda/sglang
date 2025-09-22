@@ -454,6 +454,7 @@ class ChatCompletionRequest(BaseModel):
         "result in faster responses and fewer tokens used on reasoning in a response. "
         "Currently only supported for OpenAI models in the harmony path, i.e GPT-OSS models.",
     )
+    xtc: Optional[Dict[str, float]] = None
 
     @model_validator(mode="before")
     @classmethod

@@ -131,6 +131,11 @@ class OpenAIServingChat(OpenAIServingBase):
         # Extract customer labels from raw request headers
         customer_labels = self.extract_customer_labels(raw_request)
 
+        custom_logit_processor = None
+        if request.xtc:
+            from sglang.srt.sampling.xtc import XTCLogitProcessor
+            custom_logit_processor = XTCLogitProcessor().to_str()
+
         adapted_request = GenerateReqInput(
             **prompt_kwargs,
             image_data=processed_messages.image_data,
@@ -151,6 +156,7 @@ class OpenAIServingChat(OpenAIServingBase):
             rid=request.rid,
             priority=request.priority,
             customer_labels=customer_labels,
+            custom_logit_processor=custom_logit_processor,
         )
 
         return adapted_request, request
@@ -405,6 +411,13 @@ class OpenAIServingChat(OpenAIServingBase):
             "skip_special_tokens": request.skip_special_tokens,
             "logit_bias": request.logit_bias,
         }
+
+        if request.xtc:
+            sampling_params["custom_params"] = {  
+                "xtc_threshold": request.xtc.get("threshold"),  
+                "xtc_probability": request.xtc.get("probability"),  
+                "xtc_filter_value": request.xtc.get("filter_value", -float("inf"))  
+            }
 
         if request.response_format and request.response_format.type == "json_schema":
             sampling_params["json_schema"] = convert_json_schema_to_str(
