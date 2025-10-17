@@ -25,6 +25,7 @@ To run DeepSeek V3.1/V3/R1 models, the recommended settings are as follows:
 | | 32 x L40S |
 | | Xeon 6980P CPU |
 | | 2 x Atlas 800I A3 |
+| **Quantized weights (int4)** | 4 x H200 |
 
 <style>
 .md-typeset__table {
@@ -66,6 +67,7 @@ Detailed commands for reference:
 - [32 x L40S (int8)](https://github.com/sgl-project/sglang/tree/main/benchmark/deepseek_v3#example-serving-with-32-l40s-with-int8-quantization)
 - [Xeon 6980P CPU](../platforms/cpu_server.md#example-running-deepseek-r1)
 - [2 x Atlas 800I A3 (int8)](../platforms/ascend_npu.md#running-deepseek-v3)
+- [4 x H200](https://github.com/sgl-project/sglang/tree/main/benchmark/deepseek_v3#example-serving-with-4-h200-with-w4afp8-quantization)
 
 ### Download Weights
 If you encounter errors when starting the server, ensure the weights have finished downloading. It's recommended to download them beforehand or restart multiple times until all weights are downloaded. Please refer to [DeepSeek V3](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base#61-inference-with-deepseek-infer-demo-example-only) official guide to download the weights.
