@@ -368,6 +368,36 @@ edit your `config.json` and remove the `quantization_config` block. For example:
 
 Removing this block typically resolves the error. For more details, see the discussion in [sgl-project/sglang#3491](https://github.com/sgl-project/sglang/issues/3491#issuecomment-2650779851).
 
+### Example: Serving with 4 H200 with w4afp8 Quantization
+
+To serve DeepSeek V3, we need run quantization by [TensorRT-Model-Optimizer](https://github.com/NVIDIA/TensorRT-Model-Optimizer).
+
+```bash
+python3 -m sglang.launch_server \
+        --model Barrrrry/DeepSeek-R1-W4AFP8 \
+        --port 30000 \
+        --tp 4 --trust-remote-code \
+        --mem-fraction-static 0.8 --cuda-graph-bs 1 2 4 8 16 32 --max-running-requests 256 \
+        --reasoning-parser deepseek-r1 \
+        --speculative-algorithm NEXTN --speculative-draft-model SGLang/DeepSeek-R1-NextN --speculative-num-steps 3 --speculative-eagle-topk 2 --speculative-num-draft-tokens 4
+```
+
+Then we can benchmark performance of the server in multi-turn chat scene as follow:
+
+```bash
+python3 benchmark/hicache/bench_multiturn.py \
+    --model-path Barrrrry/DeepSeek-R1-W4AFP8 \
+    --port 30000 \
+    --request-length 8200 \
+    --sub-question-input-length 1 \
+    --output-length 300 \
+    --num-clients 20 \
+    --max-parallel 20 \
+    --num-rounds 4 \
+    --disable-auto-run \
+    --request-rate 256
+```
+
 ## DeepSeek V3 Optimization Plan
 
 https://github.com/sgl-project/sglang/issues/2591
