@@ -144,6 +144,87 @@ python3 -m sglang.launch_server \
     --port 30000 --host 0.0.0.0
 ```
 
+## Available quantization methods in SGLang
+
+Below is a list of quantization methods and formats SGLang.
+
+- Offline / pre-quantized formats (SGLang can load these directly from checkpoints)
+	- GPTQ (GPTQModel-style checkpoints)
+	- AWQ
+	- FP8 (per-channel / FP8-dynamic exported checkpoints)
+	- modelopt_fp8, modelopt_fp4 (NVIDIA / TensorRT-LLM formats)
+	- w4afp8 (4-bit weights + FP8 activations)
+	- petit_nvfp4 (NV FP4 variant)
+	- fbgemm_fp8 (FBGEMM FP8)
+	- CompressedTensors / compressed-tensors (vLLM-compatible quantized tensors)
+	- GGUF (ggml/gguf style exported quantized models)
+	- bitsandbytes-format checkpoints (bnb exported quantized checkpoints)
+	- quark, mxfp4 (AMD MXFP4 / platform-dependent)
+	- qoq (Quantization-on-Quantization)
+	- moe_wna16 (MoE weight-only INT4 with FP16 activations)
+	- blockwise_int8 (block-wise INT8)
+	- NeuralMagic / other validated quantized checkpoints
+
+- Online / engine-level quantization methods (accepted by --quantization)
+	- awq
+	- gptq
+	- marlin
+	- gptq_marlin
+	- awq_marlin
+	- bitsandbytes
+	- gguf
+	- fp8
+	- modelopt_fp8, modelopt_fp4
+	- w4afp8
+	- petit_nvfp4
+	- fbgemm_fp8
+	- blockwise_int8
+	- compressed_tensors / compressed-tensors
+	- moe_wna16
+	- qoq
+	- quark, mxfp4 (ROCm-only)
+	- w8a8_int8 (also usable to load compressed-tensors checkpoints)
+	- w8a8_fp8
+
+	Note: many of the above can be used as full quantization methods (both offline loading and online/dynamic quantization), not merely kernel overrides. Avoid passing --quantization when loading a model already quantized offline unless intentionally overriding loader behavior.
+
+- vLLM-dependent methods (require vLLM to be installed)
+	- aqlm
+	- deepspeedfp
+	- tpu_int8
+	- gptq_marlin_24
+	- qqq
+	- experts_int8
+
+- TorchAO-backed quantization (accepted by --torchao-config)
+	- int8dq
+	- int8wo
+	- fp8wo
+	- fp8dq-per_tensor
+	- fp8dq-per_row
+	- int4wo-32
+	- int4wo-64
+	- int4wo-128
+	- int4wo-256
+	- gemlite-<bit_width>-<group_size>
+
+- Kernel / runtime notes
+	- SGLang selects vLLM kernels, CUTLASS kernels, or custom kernels based on model metadata and explicit overrides.
+	- w8a8_int8 and w8a8_fp8 are full quantization methods (support offline checkpoint loading and dynamic quantization during load). When CUTLASS is available, w8a8_fp8 uses per-channel weight quantization; otherwise it falls back to per-tensor.
+	- You can use --quantization w8a8_int8 or w8a8_fp8 to force CUTLASS-related behavior (and to load compatible compressed-tensors checkpoints).
+	- Some methods (e.g., int8dq) may interact with CUDA graph capture — disable CUDA graph capture when recommended.
+
+- Platform-specific notes (ROCm)
+	- The following are supported on AMD ROCm: awq, gptq, fp8, compressed_tensors / compressed-tensors, fbgemm_fp8, w8a8_fp8, petit_nvfp4, quark, mxfp4.
+	- Some methods (quark, mxfp4) are platform-dependent / ROCm-only.
+
+- Hardware / capability notes
+	- Some methods require specific GPU SM capabilities or vendor hardware:
+		- w8a8_fp8: SM89+ (Ada Lovelace or newer)
+		- w4afp8: SM90+ (Hopper or newer)
+		- modelopt_fp4: optimized for Hopper / Blackwell GPUs
+	- Always check the model metadata and runtime logs for capability checks and fallbacks.
+
 ## Reference
 
 - [GPTQModel](https://github.com/ModelCloud/GPTQModel)
